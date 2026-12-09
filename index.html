@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RE-HR Registration Data Entry | RECMIS</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome for crisp UI icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .required-label::after {
+      content: " *";
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    /* Custom scrollbar for wide matrices on mobile */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    input[type="checkbox"] {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: #0f172a;
+      cursor: pointer;
+    }
+
+    /* ---------- Mobile-friendly tables: stack each row as a card on phones ---------- */
+    @media (max-width: 767px) {
+      .rtable-wrap { overflow: visible !important; border: 0 !important; }
+      .rtable { min-width: 0 !important; }
+      .rtable thead { display: none; }
+      .rtable, .rtable tbody { display: block; width: 100%; }
+      .rtable tbody tr:not(.training-group-header) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 12px;
+        position: relative;
+        padding: 12px;
+        margin-bottom: 12px;
+        background: #fff;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+      }
+      .rtable td { display: block; padding: 0 !important; text-align: left !important; min-width: 0; }
+      .rtable td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .02em;
+        color: #64748b;
+        margin-bottom: 4px;
+      }
+      .rtable td[data-label=""]::before { display: none; }
+      /* Bigger, easier-to-tap controls (16px also stops iOS zoom-on-focus) */
+      .rtable td select,
+      .rtable td input:not([type="checkbox"]) {
+        width: 100%;
+        font-size: 16px !important;
+        padding: 8px 10px !important;
+        min-height: 42px;
+      }
+      .rtable td.rt-full { grid-column: 1 / -1; }
+      .rtable td.rt-index {
+        grid-column: 1 / -1;
+        font-weight: 700;
+        color: #0f172a;
+        padding-right: 36px !important;
+      }
+      .rtable td.rt-index::before { content: "Entry "; display: inline; font-size: 13px; color: #0f172a; margin: 0; }
+      .rtable td.rt-del { position: absolute; top: 6px; right: 8px; }
+      .rtable td.rt-del .btn-del-row { padding: 8px 10px; font-size: 18px; }
+      .rtable td.rt-check { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+      .rtable td.rt-check::before { order: 2; margin: 0 !important; font-size: 13px; color: #334155; font-weight: 500; }
+      .rtable td.rt-check input[type="checkbox"] { width: 1.35rem; height: 1.35rem; }
+      /* Group title rows in the training table */
+      .rtable tbody tr.training-group-header { display: block; margin: 16px 0 8px; padding: 8px 12px; border-radius: 8px; border: 0 !important; }
+      .rtable tbody tr.training-group-header td { display: block; }
+      .rtable tbody tr.training-group-header td:empty { display: none; }
+
+      /* Class matrices stay as compact tables, but fit the screen without sideways scrolling */
+      .mtable { min-width: 0 !important; }
+      .mtable th, .mtable td { padding-left: 4px !important; padding-right: 4px !important; }
+      .mtable th { width: auto !important; font-size: 11px; }
+      .mtable td { font-size: 12px; }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col pb-20">
+
+  <!-- Top Navigation Bar -->
+  <nav class="sticky top-0 z-40 bg-slate-900 text-white shadow-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+        <!-- Brand & Welcome -->
+        <div class="flex items-center gap-3">
+          <div
+            class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-white shadow-inner">
+            <i class="fa-solid fa-graduation-cap text-lg"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-lg tracking-tight">RECMIS</span>
+              <span
+                class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium">
+                v1.3.2.7 Cloud
+              </span>
+            </div>
+            <p class="text-xs text-slate-300 hidden sm:block">
+              Welcome <span class="font-semibold text-white">Evershine (Gulshan, Southern)</span> &bull; RE-HR
+              Registration Data Entry
+            </p>
+          </div>
+        </div>
+
+        <!-- Multi-Form Actions & Live Counter -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="syncStatusBadge"
+            class="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="syncDot"></span>
+            <span id="syncText">Connecting...</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Custom Alert / Toast Container -->
+  <div id="toastContainer" class="fixed bottom-16 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+  </div>
+
+  <!-- Loading / Submitting Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4"
+    role="alertdialog" aria-modal="true" aria-live="assertive" aria-labelledby="loadingTitle">
+    <div class="bg-white rounded-2xl shadow-2xl px-8 py-8 max-w-sm w-full text-center">
+      <div id="loadingSpinner" class="mx-auto mb-4 h-14 w-14 rounded-full border-4 border-slate-200 border-t-slate-900 animate-spin"></div>
+      <i id="loadingCheck" class="fa-solid fa-circle-check text-emerald-500 text-6xl mb-3 hidden"></i>
+      <h4 id="loadingTitle" class="font-bold text-slate-900 text-lg">Submitting your form...</h4>
+      <p id="loadingMsg" class="text-sm text-slate-600 mt-1.5">Sending your data to the cloud. Please do not close or refresh this page.</p>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <h4 class="font-semibold text-base" id="confirmModalTitle">Confirm Action</h4>
+        <button type="button" id="confirmModalClose" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5">
+        <p class="text-sm text-slate-700 whitespace-pre-line" id="confirmModalMessage">Are you sure?</p>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" id="confirmModalCancel"
+          class="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-100">
+          Cancel
+        </button>
+        <button type="button" id="confirmModalOk"
+          class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-slate-900 hover:bg-slate-800">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex-1">
+    <!-- Page Header -->
+    <div class="text-center mb-6">
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">RE-HR Registration Data Entry</h1>
+      <p class="text-sm sm:text-base font-semibold text-slate-500 mt-1">Academic Year 2025-26 &bull; Term T4 (Jun-Aug)
+      </p>
+    </div>
+
+    <!-- Main Form -->
+    <form id="rechrForm" novalidate class="space-y-6">
+      <input type="hidden" id="currentDocId" value="" />
+
+      <!-- REC Context & Filled Forms Selector Card -->
+      <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          <!-- Academic Year -->
+          <div class="md:col-span-2">
+            <label for="year"
+              class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1 required-label">Academic
+              Year</label>
+            <select id="year" name="year" required
+              class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800">
+              <!-- <option value="2223">2022-23</option>
+              <option value="2324">2023-24</option>
+              <option value="2425">2024-25</option>
+              <option value="2526" selected>2025-26</option> -->
+              <option value="2527" selected>2026-27</option>
+            </select>
+          </div>
+
+          <!-- Academic Term -->
+          <!-- Academic Term (hidden; default T4 Jun-Aug) -->
+          <input type="hidden" id="quarter" name="quarter" value="0608" />
+
+          <!-- REC Name -->
+          <div class="md:col-span-4">
+            <label for="recname"
+              class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1 required-label">REC
+              Name</label>
+            <input type="text" id="recname" name="recname" list="recOptions" value="Evershine (Gulshan, Southern)"
+              placeholder="Please write REC Name and select" required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+            <datalist id="recOptions">
+              <option value="Evershine (Gulshan, Southern)"></option>
+              <option value="Garden East (Central, Southern)"></option>
+              <option value="Karimabad (FB Area, Central)"></option>
+              <option value="Clifton (Clifton, Southern)"></option>
+              <option value="North Nazimabad (North, Central)"></option>
+              <option value="Malir (Malir, Eastern)"></option>
+            </datalist>
+          </div>
+
+          <!-- List of Filled Forms (for edit) -->
+        </div>
+      </div>
+
+      <!-- SECTION 1: PERSONAL INFORMATION -->
+      <section class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 px-5 py-3 flex items-center justify-between">
+          <h2 class="text-white font-bold text-sm sm:text-base tracking-wide">1. PERSONAL INFORMATION</h2>
+          <span class="text-xs text-slate-400">Section 1 of 6</span>
+        </div>
+
+        <div class="p-5 space-y-6">
+          <!-- Is Active Row -->
+          <div class="flex justify-end border-b border-slate-100 pb-4">
+            <div class="w-full sm:w-64">
+              <label for="isactive" class="block text-sm font-bold text-slate-700 mb-1 required-label">Is
+                Active?</label>
+              <select id="isactive" name="isactive" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800">
+                <option value="">Choose...</option>
+                <option value="yes" selected>Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 1: Major Role, Profession & CNIC, Picture -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Major Role Grid -->
+            <div class="lg:col-span-4">
+              <label class="block text-sm font-bold text-slate-700 mb-2 required-label">Major Role</label>
+              <div class="border border-slate-300 rounded-lg overflow-hidden">
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-100 border-b border-slate-300 text-slate-700">
+                    <tr>
+                      <th class="py-2 px-3 text-left font-semibold">Major Role</th>
+                      <th class="py-2 px-3 text-center font-semibold w-20">Yes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="majorRoleBody" class="divide-y divide-slate-200">
+                    <tr class="hover:bg-slate-50">
+                      <td class="py-2 px-3 font-medium text-slate-800">Management</td>
+                      <td class="py-2 px-3 text-center"><input type="checkbox" name="majorRole" value="Management" />
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-slate-50">
+                      <td class="py-2 px-3 font-medium text-slate-800">Teacher</td>
+                      <td class="py-2 px-3 text-center"><input type="checkbox" name="majorRole" value="Teacher" /></td>
+                    </tr>
+                    <tr class="hover:bg-slate-50">
+                      <td class="py-2 px-3 font-medium text-slate-800">Academics</td>
+                      <td class="py-2 px-3 text-center"><input type="checkbox" name="majorRole" value="Academics" />
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-slate-50">
+                      <td class="py-2 px-3 font-medium text-slate-800">Worker</td>
+                      <td class="py-2 px-3 text-center"><input type="checkbox" name="majorRole" value="Worker" /></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5"><strong>NOTE:</strong> Please tick at least one or as many as
+                applied.</p>
+            </div>
+
+            <!-- Profession & CNIC -->
+            <div class="lg:col-span-4 space-y-4">
+              <div>
+                <label for="profession"
+                  class="block text-sm font-bold text-slate-700 mb-1 required-label">Profession</label>
+                <input type="text" list="professionOptions" id="profession" name="profession" maxlength="32"
+                  placeholder="Select from list or type your own..." required
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+                <datalist id="professionOptions">
+                  <option value="Student"></option>
+                  <option value="Teacher"></option>
+                  <option value="Homemaker"></option>
+                  <option value="Business / Self-Employed"></option>
+                  <option value="Private Service"></option>
+                </datalist>
+              </div>
+
+              <div>
+                <label for="cnic" class="block text-sm font-bold text-slate-700 mb-1 required-label">CNIC</label>
+                <input type="text" id="cnic" name="cnic" placeholder="XXXXX-YYYYYYY-Z"
+                  pattern="[0-9]{5}-[0-9]{7}-[0-9]{1}" maxlength="15" required
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+                <p class="text-xs text-slate-500 mt-1">Format: XXXXX-YYYYYYY-Z (auto-formatted as you type)</p>
+              </div>
+            </div>
+
+            <!-- Picture Upload -->
+            <div class="lg:col-span-4">
+              <label class="block text-sm font-bold text-slate-700 mb-2">Picture</label>
+              <div
+                class="border border-slate-300 rounded-lg p-3 bg-slate-50 flex flex-col items-center justify-center text-center">
+                <div
+                  class="w-28 h-28 rounded-lg border-2 border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden mb-2 relative group">
+                  <img id="picturePreview" src="https://placehold.co/120x120/e2e8f0/475569?text=Photo"
+                    alt="Profile Preview" class="w-full h-full object-cover" />
+                </div>
+                <div class="flex items-center gap-2">
+                  <label for="pictureInput"
+                    class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium transition">
+                    <i class="fa-solid fa-upload mr-1"></i> Upload Photo
+                  </label>
+                  <button type="button" id="btnRemovePicture"
+                    class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-600 text-xs font-medium">
+                    Clear
+                  </button>
+                </div>
+                <input type="file" id="pictureInput" accept="image/*" class="hidden" />
+                <input type="hidden" id="pictureData" name="pictureData" value="" />
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5"><strong>NOTE:</strong> Click Upload Photo to browse and attach a
+                passport-size picture.</p>
+            </div>
+          </div>
+
+          <hr class="border-slate-200" />
+
+          <!-- Row 2: Names & Gender -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="firstname" class="block text-sm font-bold text-slate-700 mb-1 required-label">First
+                Name</label>
+              <input type="text" id="firstname" name="firstname" maxlength="32" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+            </div>
+            <div>
+              <label for="middlename" class="block text-sm font-bold text-slate-700 mb-1 required-label">Father's /
+                Husband's Name</label>
+              <input type="text" id="middlename" name="middlename" maxlength="32" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+            </div>
+            <div>
+              <label for="lastname" class="block text-sm font-bold text-slate-700 mb-1 required-label">Last Name /
+                Surname</label>
+              <input type="text" id="lastname" name="lastname" maxlength="32" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+            </div>
+            <div>
+              <label for="gender" class="block text-sm font-bold text-slate-700 mb-1 required-label">Gender</label>
+              <select id="gender" name="gender" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800">
+                <option value="">Choose...</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 3: Age, DOB, Serving As, HBT Code -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="age" class="block text-sm font-bold text-slate-700 mb-1 required-label">Age</label>
+              <input type="number" id="age" name="age" min="15" max="100" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+              <p class="text-xs text-slate-500 mt-1">Between 15 and 100</p>
+            </div>
+            <div>
+              <label for="dob" class="block text-sm font-bold text-slate-700 mb-1">Date of Birth</label>
+              <input type="date" id="dob" name="dob"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+            </div>
+            <div>
+              <label for="servingas" class="block text-sm font-bold text-slate-700 mb-1 required-label">Serving REC
+                as?</label>
+              <select id="servingas" name="servingas" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800">
+                <option value="">Choose...</option>
+                <option value="vol">Volunteer</option>
+                <option value="phbt">Proposed HBT</option>
+                <option value="hbt">HBT</option>
+              </select>
+              <p class="text-xs text-slate-500 mt-1"><strong>NOTE:</strong> Please contact HO for HBT.</p>
+            </div>
+            <div>
+              <label for="hbtcode" id="hbtcodeLabel" class="block text-sm font-bold text-slate-700 mb-1">HBT
+                Code</label>
+              <input type="text" id="hbtcode" name="hbtcode" placeholder="XXXXX" readonly
+                class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+              <p class="text-xs text-slate-500 mt-1" id="hbtcodeHint">Not required for Volunteer.</p>
+            </div>
+          </div>
+
+          <!-- Row 4: Child in RE, Contacts, Email -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="ischildinrec" class="block text-sm font-bold text-slate-700 mb-1 required-label">Is any of
+                your child in RE System?</label>
+              <select id="ischildinrec" name="ischildinrec" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800">
+                <option value="">Choose...</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+                <option value="single">Single</option>
+              </select>
+            </div>
+            <div>
+              <label for="contactmobile" class="block text-sm font-bold text-slate-700 mb-1">Contact Number
+                (Mobile)</label>
+              <input type="text" id="contactmobile" name="contactmobile" placeholder="0XXX-YYYYYYY"
+                pattern="0[0-9]{3}-[0-9]{7}" maxlength="12"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+            </div>
+            <div>
+              <label for="contactlandline" class="block text-sm font-bold text-slate-700 mb-1">Contact Number
+                (Landline)</label>
+              <input type="text" id="contactlandline" name="contactlandline" placeholder="0XX-YYYYYYYY"
+                pattern="0[0-9]{2}-[0-9]{8}" maxlength="12"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+            </div>
+            <div>
+              <label for="emailid" class="block text-sm font-bold text-slate-700 mb-1">Email Address</label>
+              <input type="email" id="emailid" name="emailid" placeholder="username@domain.com"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: EDUCATION -->
+      <section class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 px-5 py-3 flex items-center justify-between">
+          <h2 class="text-white font-bold text-sm sm:text-base tracking-wide">2. EDUCATION</h2>
+          <span class="text-xs text-slate-400">Section 2 of 6</span>
+        </div>
+
+        <div class="p-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Column: 2.1 Secular & 2.3 Training -->
+            <div class="lg:col-span-8 space-y-6">
+              <!-- 2.1 SECULAR -->
+              <div class="border border-slate-200 rounded-xl overflow-hidden">
+                <div class="bg-slate-700 px-4 py-2.5 flex items-center justify-between">
+                  <h3 class="text-white font-bold text-sm">2.1 SECULAR</h3>
+                  <button type="button" id="btnAddSecularRow"
+                    class="text-xs px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white font-medium transition">
+                    <i class="fa-solid fa-plus mr-1"></i> Add Row
+                  </button>
+                </div>
+                <div class="p-4 space-y-4">
+                  <div class="max-w-xs">
+                    <label for="secular" class="block text-sm font-bold text-slate-700 mb-1 required-label">Highest
+                      Secular Education</label>
+                    <select id="secular" name="secular" required
+                      class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800">
+                      <option value="">Choose...</option>
+                      <option value="postgrad">Post Grad.</option>
+                      <option value="grad">Grad.</option>
+                      <option value="inter">Intermediate</option>
+                      <option value="matric">Matriculation</option>
+                      <option value="belowmatric">Below Matric</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <p class="text-xs text-slate-600 mb-2"><strong>DETAILS:</strong> Give preference to the
+                      qualification(s) in the field of Education.</p>
+                    <div class="overflow-x-auto table-scroll border border-slate-300 rounded-lg">
+                      <table class="w-full text-xs sm:text-sm min-w-[650px]">
+                        <thead class="bg-slate-100 border-b border-slate-300 text-slate-700">
+                          <tr>
+                            <th class="py-2 px-2 text-center w-10">No.</th>
+                            <th class="py-2 px-2 text-left w-28">Type</th>
+                            <th class="py-2 px-2 text-left w-32">Category</th>
+                            <th class="py-2 px-2 text-left">Name of Institution</th>
+                            <th class="py-2 px-2 text-left">Name of Degree / Diploma</th>
+                            <th class="py-2 px-2 text-center w-24">Year</th>
+                            <th class="py-2 px-2 text-center w-10"></th>
+                          </tr>
+                        </thead>
+                        <tbody id="secularTableBody" class="divide-y divide-slate-200"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2.3 TRAINING ATTENDED -->
+              <div class="border border-slate-200 rounded-xl overflow-hidden">
+                <div class="bg-slate-700 px-4 py-2.5 flex items-center justify-between">
+                  <h3 class="text-white font-bold text-sm">2.3 TRAINING ATTENDED</h3>
+                  <button type="button" id="btnAddTrainingRow"
+                    class="text-xs px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white font-medium transition">
+                    <i class="fa-solid fa-plus mr-1"></i> Add Training
+                  </button>
+                </div>
+                <div class="p-4 space-y-3">
+                  <p class="text-xs text-slate-600"><strong>DETAILS:</strong> Please mention Trainings attended through
+                    any REC, <strong>in last 5 years</strong>.</p>
+                  <div class="overflow-x-auto table-scroll border border-slate-300 rounded-lg">
+                    <table class="w-full text-xs sm:text-sm min-w-[700px]">
+                      <thead class="bg-slate-100 border-b border-slate-300 text-slate-700">
+                        <tr>
+                          <th class="py-2 px-2 text-center w-10">No.</th>
+                          <th class="py-2 px-2 text-left">Name of Training</th>
+                          <th class="py-2 px-2 text-center w-24">Year</th>
+                          <th class="py-2 px-2 text-center w-24">Duration</th>
+                          <th class="py-2 px-2 text-center w-24">Hours/day</th>
+                          <th class="py-2 px-1.5 text-center w-9" title="Curriculum">C</th>
+                          <th class="py-2 px-1.5 text-center w-9" title="Quran">Q</th>
+                          <th class="py-2 px-1.5 text-center w-9" title="Manasik">M</th>
+                          <th class="py-2 px-1.5 text-center w-9" title="Others">O</th>
+                          <th class="py-2 px-2 text-center w-10"></th>
+                        </tr>
+                      </thead>
+                      <tbody id="trainingTableBody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                  </div>
+                  <p class="text-xs text-slate-500 text-right"><strong>NOTES: Training Category</strong> - [C]urriculum
+                    related, [Q]uran related, [M]anasik, [O]thers</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: 2.2 RELIGIOUS -->
+            <div class="lg:col-span-4">
+              <div class="border border-slate-200 rounded-xl overflow-hidden h-full flex flex-col">
+                <div class="bg-slate-700 px-4 py-2.5">
+                  <h3 class="text-white font-bold text-sm">2.2 RELIGIOUS</h3>
+                </div>
+                <div class="p-4 space-y-4 flex-1">
+                  <div>
+                    <label for="religious" class="block text-sm font-bold text-slate-700 mb-1 required-label">Highest
+                      Religious Education</label>
+                    <select id="religious" name="religious" required
+                      class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800">
+                      <option value="">Choose...</option>
+                      <option value="are">ARE</option>
+                      <option value="hre">HRE</option>
+                      <option value="matric">Matriculation</option>
+                      <option value="belowmatric">Below Matric</option>
+                    </select>
+                  </div>
+
+                  <hr class="border-slate-200" />
+
+                  <div>
+                    <p class="text-xs text-slate-600 mb-2"><strong>NOTE:</strong> Please mention the
+                      <strong>YEAR</strong> of completion, where applicable.</p>
+                    <div class="border border-slate-300 rounded-lg overflow-hidden">
+                      <table class="w-full text-xs sm:text-sm">
+                        <thead class="bg-slate-100 border-b border-slate-300 text-slate-700">
+                          <tr>
+                            <th class="py-2 px-3 text-left font-semibold">Qualification</th>
+                            <th class="py-2 px-3 text-center font-semibold w-32">Year</th>
+                          </tr>
+                        </thead>
+                        <tbody id="religiousTableBody" class="divide-y divide-slate-200"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: EXPERIENCE -->
+      <section class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 px-5 py-3 flex items-center justify-between">
+          <h2 class="text-white font-bold text-sm sm:text-base tracking-wide">3. EXPERIENCE</h2>
+          <span class="text-xs text-slate-400">Section 3 of 6</span>
+        </div>
+
+        <div class="p-5 space-y-6">
+          <!-- 3.1 TEACHING AT REC -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-700 px-4 py-2.5">
+              <h3 class="text-white font-bold text-sm">3.1 TEACHING AT REC <span
+                  class="font-normal italic text-slate-300">(Optional for non-teaching HR)</span></h3>
+            </div>
+            <div class="p-4">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Metrics -->
+                <div class="lg:col-span-4 space-y-4">
+                  <div>
+                    <label for="recexpyears" class="block text-sm font-bold text-slate-700 mb-1">Total REC Teaching
+                      Experience (Years)</label>
+                    <input type="number" id="recexpyears" name="recexpyears" min="0" max="100"
+                      class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+                  </div>
+
+                  <div class="pt-2 border-t border-slate-200">
+                    <p class="text-sm font-bold text-slate-700 mb-3">How many RECs you have taught? (REC counts)</p>
+                    <div class="space-y-3">
+                      <div>
+                        <label for="recpak" class="block text-xs font-bold text-slate-600 mb-1">In Pakistan:</label>
+                        <input type="number" id="recpak" name="recpak" min="0" max="100"
+                          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+                      </div>
+                      <div>
+                        <label for="recoutpak" class="block text-xs font-bold text-slate-600 mb-1">Outside
+                          Pakistan:</label>
+                        <input type="number" id="recoutpak" name="recoutpak" min="0" max="100"
+                          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pt-2 border-t border-slate-200">
+                    <label for="ismultilevel" class="block text-sm font-bold text-slate-700 mb-1">Have you taught
+                      Multi-Level Class(es)?</label>
+                    <select id="ismultilevel" name="ismultilevel"
+                      class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800">
+                      <option value="">Choose...</option>
+                      <option value="yes">Yes</option>
+                      <option value="no">No</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Right Matrix: Classes Taught -->
+                <div class="lg:col-span-8">
+                  <p class="text-xs text-slate-600 mb-2"><strong>DETAILS:</strong> Which class(es) have you taught so
+                    far? Please mention <strong>subject(s)</strong> [C]urriculum, [Q]uran, [M]anasik, [O]thers</p>
+                  <div class="overflow-x-auto table-scroll border border-slate-300 rounded-lg">
+                    <table class="w-full text-xs sm:text-sm min-w-[480px]">
+                      <thead class="bg-slate-100 border-b border-slate-300 text-slate-700">
+                        <tr>
+                          <th class="py-2 px-3 text-center font-semibold">Classes</th>
+                          <th class="py-2 px-2 text-center font-semibold w-14">C</th>
+                          <th class="py-2 px-2 text-center font-semibold w-14">Q</th>
+                          <th class="py-2 px-2 text-center font-semibold w-14">M</th>
+                          <th class="py-2 px-2 text-center font-semibold w-14">O</th>
+                          <th class="py-2 px-3 text-center font-semibold bg-amber-100/80 text-amber-950 w-36">Preferred
+                            Classes</th>
+                        </tr>
+                      </thead>
+                      <tbody id="classTaughtTableBody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3.2 WORK AT REC -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-700 px-4 py-2.5 flex items-center justify-between">
+              <h3 class="text-white font-bold text-sm">3.2 WORK AT REC</h3>
+              <button type="button" id="btnAddRecWorkRow"
+                class="text-xs px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white font-medium transition">
+                <i class="fa-solid fa-plus mr-1"></i> Add Row
+              </button>
+            </div>
+            <div class="p-4 space-y-3">
+              <p class="text-xs text-slate-600"><strong>DETAILS:</strong> Please start with the latest.</p>
+              <div class="overflow-x-auto table-scroll border border-slate-300 rounded-lg">
+                <table class="w-full text-xs sm:text-sm min-w-[750px]">
+                  <thead class="bg-slate-100 border-b border-slate-300 text-slate-700">
+                    <tr>
+                      <th class="py-2 px-2 text-center w-10">No.</th>
+                      <th class="py-2 px-2 text-left">Name of REC</th>
+                      <th class="py-2 px-2 text-left">Role</th>
+                      <th class="py-2 px-2 text-left w-28">Class</th>
+                      <th class="py-2 px-2 text-center w-24">Year From</th>
+                      <th class="py-2 px-2 text-center w-24">Year To</th>
+                      <th class="py-2 px-1.5 text-center w-9">C</th>
+                      <th class="py-2 px-1.5 text-center w-9">Q</th>
+                      <th class="py-2 px-1.5 text-center w-9">M</th>
+                      <th class="py-2 px-1.5 text-center w-9">O</th>
+                      <th class="py-2 px-2 text-center w-10"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="recWorkTableBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
+              <p class="text-xs text-slate-500 text-right">NOTES: <strong>Subjects</strong> - [C]urriculum, [Q]uran,
+                [M]anasik, [O]thers</p>
+            </div>
+          </div>
+
+          <!-- 3.3 WORK AT OTHER JAMATI INSTITUTION -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-700 px-4 py-2.5 flex items-center justify-between">
+              <h3 class="text-white font-bold text-sm">3.3 WORK AT OTHER JAMATI INSTITUTION</h3>
+              <button type="button" id="btnAddInstWorkRow"
+                class="text-xs px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white font-medium transition">
+                <i class="fa-solid fa-plus mr-1"></i> Add Row
+              </button>
+            </div>
+            <div class="p-4 space-y-3">
+              <p class="text-xs text-slate-600"><strong>DETAILS:</strong> Please start with the latest.</p>
+              <div class="overflow-x-auto table-scroll border border-slate-300 rounded-lg">
+                <table class="w-full text-xs sm:text-sm min-w-[650px]">
+                  <thead class="bg-slate-100 border-b border-slate-300 text-slate-700">
+                    <tr>
+                      <th class="py-2 px-2 text-center w-10">No.</th>
+                      <th class="py-2 px-2 text-left">Institute Name</th>
+                      <th class="py-2 px-2 text-left">Role</th>
+                      <th class="py-2 px-2 text-left">Major Responsibilities</th>
+                      <th class="py-2 px-2 text-center w-24">Year From</th>
+                      <th class="py-2 px-2 text-center w-24">Year To</th>
+                      <th class="py-2 px-2 text-center w-10"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="instWorkTableBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3.4 EMPLOYMENT DETAILS -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-700 px-4 py-2.5 flex items-center justify-between">
+              <h3 class="text-white font-bold text-sm">3.4 EMPLOYMENT DETAILS <span
+                  class="font-normal italic text-slate-300">(if any)</span></h3>
+              <button type="button" id="btnAddEmpRow"
+                class="text-xs px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white font-medium transition">
+                <i class="fa-solid fa-plus mr-1"></i> Add Row
+              </button>
+            </div>
+            <div class="p-4">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-3">
+                  <label for="empexpyears" class="block text-sm font-bold text-slate-700 mb-1">Total Professional
+                    Experience (Years)</label>
+                  <input type="number" id="empexpyears" name="empexpyears" min="0" max="100"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+                  <p class="text-xs text-slate-500 mt-1">Optional field (0 - 100).</p>
+                </div>
+                <div class="lg:col-span-9 space-y-2">
+                  <p class="text-xs text-slate-600"><strong>DETAILS:</strong> <em>(Current/Last Service):</em> Please
+                    start with the latest.</p>
+                  <div class="overflow-x-auto table-scroll border border-slate-300 rounded-lg">
+                    <table class="w-full text-xs sm:text-sm min-w-[550px]">
+                      <thead class="bg-slate-100 border-b border-slate-300 text-slate-700">
+                        <tr>
+                          <th class="py-2 px-2 text-center w-10">No.</th>
+                          <th class="py-2 px-2 text-left">Organization</th>
+                          <th class="py-2 px-2 text-left">Designation</th>
+                          <th class="py-2 px-2 text-center w-24">Year From</th>
+                          <th class="py-2 px-2 text-center w-24">Year To</th>
+                          <th class="py-2 px-2 text-center w-10"></th>
+                        </tr>
+                      </thead>
+                      <tbody id="employmentTableBody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: COVID-19 VACCINATION STATUS -->
+      <section class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 px-5 py-3 flex items-center justify-between">
+          <h2 class="text-white font-bold text-sm sm:text-base tracking-wide">4. COVID-19 VACCINATION STATUS</h2>
+          <span class="text-xs text-slate-400">Section 4 of 6</span>
+        </div>
+        <div class="p-5">
+          <div class="overflow-x-auto table-scroll border border-slate-300 rounded-lg max-w-3xl">
+            <table class="w-full text-sm">
+              <thead class="bg-slate-100 border-b border-slate-300 text-slate-700">
+                <tr>
+                  <th class="py-2.5 px-4 text-center font-semibold">Vaccination Type</th>
+                  <th class="py-2.5 px-4 text-center font-semibold w-36">Is Vaccinated?</th>
+                  <th class="py-2.5 px-4 text-center font-semibold w-52">Date</th>
+                </tr>
+              </thead>
+              <tbody id="covidTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: AVAILABILITY / COMMITMENT -->
+      <section class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 px-5 py-3 flex items-center justify-between">
+          <h2 class="text-white font-bold text-sm sm:text-base tracking-wide">5. AVAILABILITY / COMMITMENT</h2>
+          <span class="text-xs text-slate-400">Section 5 of 6</span>
+        </div>
+        <div class="p-5 space-y-5">
+          <p class="text-xs sm:text-sm text-slate-600 border-b border-slate-100 pb-3">
+            <strong>NOTE:</strong> Please select the week days, months and the years of your availability for the REC.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Committed Hours & Days -->
+            <div class="space-y-4">
+              <div>
+                <label for="commithours" class="block text-sm font-bold text-slate-700 required-label">Committed
+                  Hours</label>
+                <p class="text-xs text-slate-500 italic mb-1">Average serving hours per week (1 - 56)</p>
+                <input type="number" id="commithours" name="commithours" min="1" max="56" required
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-sm font-bold text-slate-700 required-label">Committed Days</label>
+                  <button type="button" id="btnToggleAllDays"
+                    class="text-xs text-emerald-700 hover:underline font-medium">Select All</button>
+                </div>
+                <div class="border border-slate-300 rounded-lg overflow-hidden">
+                  <table class="w-full text-sm">
+                    <thead class="bg-slate-100 border-b border-slate-300 text-slate-700">
+                      <tr>
+                        <th class="py-1.5 px-3 text-center font-semibold">Days</th>
+                        <th class="py-1.5 px-3 text-center font-semibold w-24">Yes</th>
+                      </tr>
+                    </thead>
+                    <tbody id="commitDaysBody" class="divide-y divide-slate-200"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Committed Months -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-sm font-bold text-slate-700 required-label">Committed Months</label>
+                <button type="button" id="btnToggleAllMonths"
+                  class="text-xs text-emerald-700 hover:underline font-medium">Select All</button>
+              </div>
+              <div class="border border-slate-300 rounded-lg overflow-hidden">
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-100 border-b border-slate-300 text-slate-700">
+                    <tr>
+                      <th class="py-1.5 px-3 text-center font-semibold">Months</th>
+                      <th class="py-1.5 px-3 text-center font-semibold w-24">Yes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="commitMonthsBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Committed Years & Distance -->
+            <div class="space-y-5">
+              <div>
+                <label for="commityears" class="block text-sm font-bold text-slate-700 mb-1 required-label">Committed
+                  Years</label>
+                <select id="commityears" name="commityears" required
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800">
+                  <option value="">Choose...</option>
+                  <option value="1yr">1 year</option>
+                  <option value="2yr">2 years</option>
+                  <option value="3yr">3 years</option>
+                  <option value="4yr">4 years</option>
+                  <option value="4+yr">4+ years</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="recdistance" class="block text-sm font-bold text-slate-700 required-label">How far the REC
+                  is from your Residence?</label>
+                <p class="text-xs text-slate-500 italic mb-1">(In Minutes, based on the commuting means you usually use)
+                </p>
+                <select id="recdistance" name="recdistance" required
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800">
+                  <option value="">Choose...</option>
+                  <option value="1-15">&lt; 15 min</option>
+                  <option value="15-30">15-30 min</option>
+                  <option value="31-60">31-60 min</option>
+                  <option value="60+">60+ min</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DISCLAIMER CARD -->
+      <section class="bg-amber-50/70 rounded-xl shadow-xs border border-amber-200 p-5">
+        <p class="text-sm font-bold text-slate-800 mb-4">
+          I confirm that to the best of my knowledge, the provided information is true and accurate.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label for="disclaimer" class="block text-sm font-bold text-slate-700 mb-1 required-label">Please
+              confirm</label>
+            <select id="disclaimer" name="disclaimer" required
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800">
+              <option value="">Choose...</option>
+              <option value="yes">Yes</option>
+            </select>
+          </div>
+          <div>
+            <label for="formfilledon" class="block text-sm font-bold text-slate-700 mb-1 required-label">Form Filled On
+              (Date)</label>
+            <input type="date" id="formfilledon" name="formfilledon" required
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-2 pb-6">
+        <button type="button" id="btnResetForm"
+          class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-sm shadow-xs transition cursor-pointer">
+          <i class="fa-solid fa-rotate-left mr-1.5"></i> Reset Data
+        </button>
+
+        <div class="flex items-center gap-3">
+          <button type="submit" id="btnSubmitForm"
+            class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-md transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span id="submitBtnText">Validate &amp; Submit to Cloud</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <!-- Footer -->
+  <footer class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 py-2.5 px-4 z-30">
+    <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span
+          class="w-5 h-5 rounded bg-slate-900 text-white flex items-center justify-center text-[10px] font-bold">R</span>
+        <span>&copy; 2022-26 Jamati Institutions, Pakistan. All rights reserved.</span>
+      </div>
+      <span>version: 1.3.2.7</span>
+    </div>
+  </footer>
+
+  <!-- Firebase & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ---------------------------------------------------------
+    // FIREBASE CONFIGURATION (rec-teachers-data)
+    // ---------------------------------------------------------
+    // const FIREBASE_CONFIG = {
+    //   apiKey: "AIzaSyDcQFd6tCe_e2VOq2ef-D5rtQ7TmTKSGqo",
+    //   authDomain: "rec-teachers-data.firebaseapp.com",
+    //   projectId: "rec-teachers-data",
+    //   storageBucket: "rec-teachers-data.firebasestorage.app",
+    //   messagingSenderId: "894906914422",
+    //   appId: "1:894906914422:web:04856fb1f72fdad5e1f157"
+    // };
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDcQFd6tCe_e2VOq2ef-D5rtQ7TmTKSGqo",
+      authDomain: "rec-teachers-data.firebaseapp.com",
+      projectId: "rec-teachers-data",
+      storageBucket: "rec-teachers-data.firebasestorage.app",
+      messagingSenderId: "894906914422",
+      appId: "1:894906914422:web:04856fb1f72fdad5e1f157"
+    };
+
+    // ---------------------------------------------------------
+    // 1. CONSTANTS & STATIC LISTS
+    // ---------------------------------------------------------
+    const RELIGIOUS_QUALS = [
+      "MATRIC", "HRE", "ARE", "PTEP", "STEP", "ITP",
+      "HRDP", "HWDP", "HMDP", "JHWDP", "IWTP", "GPISH", "ISMC"
+    ];
+
+    const CLASS_LIST = [
+      "Ibtida", "NUR", "KG-01", "KG-02",
+      "CL-01", "CL-02", "CL-03", "CL-04", "CL-05", "CL-06",
+      "CL-07", "CL-08", "CL-09", "CL-10", "CL-11", "CL-12"
+    ];
+
+    const VACCINE_TYPES = ["1st Dose", "2nd Dose", "Booster"];
+    const DAYS_LIST = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const MONTHS_LIST = ["Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"];
+
+    const YEARS_DROPDOWN = (() => {
+      const yrs = [""];
+      const currentYear = new Date().getFullYear();
+      for (let y = currentYear; y >= 1970; y--) yrs.push(String(y));
+      return yrs;
+    })();
+
+    const DEFAULT_AVATAR = "https://placehold.co/120x120/e2e8f0/475569?text=Photo";
+
+    // Application State
+    let app, auth, db;
+    let currentUser = null;
+    let savedForms = []; // Cached array from Firestore
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    // ---------------------------------------------------------
+    // 2. UI HELPER FUNCTIONS (TOASTS & CONFIRM MODAL)
+    // ---------------------------------------------------------
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const colors = {
+        success: "bg-emerald-900 border-emerald-700 text-white",
+        error: "bg-red-900 border-red-700 text-white",
+        warning: "bg-amber-900 border-amber-700 text-white",
+        info: "bg-slate-900 border-slate-700 text-white"
+      };
+      const icons = {
+        success: "fa-circle-check text-emerald-400",
+        error: "fa-circle-exclamation text-red-400",
+        warning: "fa-triangle-exclamation text-amber-400",
+        info: "fa-circle-info text-sky-400"
+      };
+
+      toast.className = `pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border shadow-lg text-sm transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} mt-0.5"></i>
+        <div class="flex-1 leading-snug">${message}</div>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function openConfirmModal(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirmModal");
+        document.getElementById("confirmModalTitle").textContent = title;
+        document.getElementById("confirmModalMessage").textContent = message;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+
+        const cleanup = (result) => {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+          document.getElementById("confirmModalOk").onclick = null;
+          document.getElementById("confirmModalCancel").onclick = null;
+          document.getElementById("confirmModalClose").onclick = null;
+          resolve(result);
+        };
+
+        document.getElementById("confirmModalOk").onclick = () => cleanup(true);
+        document.getElementById("confirmModalCancel").onclick = () => cleanup(false);
+        document.getElementById("confirmModalClose").onclick = () => cleanup(false);
+      });
+    }
+
+    function buildYearOptionsHtml(selectedVal = "") {
+      return YEARS_DROPDOWN.map(y =>
+        `<option value="${y}" ${y === String(selectedVal) ? "selected" : ""}>${y || "--"}</option>`
+      ).join("");
+    }
+
+    // ---------------------------------------------------------
+    // 3. DYNAMIC TABLE & MATRIX BUILDERS
+    // ---------------------------------------------------------
+    function addSecularRow(data = {}) {
+      const tbody = document.getElementById("secularTableBody");
+      const rowNum = tbody.children.length + 1;
+      const tr = document.createElement("tr");
+      tr.className = "hover:bg-slate-50";
+      tr.innerHTML = `
+        <td class="py-1.5 px-2 text-center font-medium text-slate-600 row-index">${rowNum}</td>
+        <td class="py-1.5 px-1.5">
+          <select class="w-full rounded border border-slate-300 px-2 py-1 text-xs bg-white sec-type">
+            <option value="">Select...</option>
+            <option value="Degree" ${data.type === "Degree" ? "selected" : ""}>Degree</option>
+            <option value="Diploma" ${data.type === "Diploma" ? "selected" : ""}>Diploma</option>
+            <option value="Certificate" ${data.type === "Certificate" ? "selected" : ""}>Certificate</option>
+          </select>
+        </td>
+        <td class="py-1.5 px-1.5">
+          <select class="w-full rounded border border-slate-300 px-2 py-1 text-xs bg-white sec-cat">
+            <option value="">Select...</option>
+            <option value="Education" ${data.category === "Education" ? "selected" : ""}>Education</option>
+            <option value="General" ${data.category === "General" ? "selected" : ""}>General</option>
+            <option value="Technical" ${data.category === "Technical" ? "selected" : ""}>Technical</option>
+          </select>
+        </td>
+        <td class="py-1.5 px-1.5">
+          <input type="text" value="${escapeHtml(data.institution || "")}" placeholder="Institution name" class="w-full rounded border border-slate-300 px-2 py-1 text-xs sec-inst" />
+        </td>
+        <td class="py-1.5 px-1.5">
+          <input type="text" value="${escapeHtml(data.degree || "")}" placeholder="Degree / Diploma title" class="w-full rounded border border-slate-300 px-2 py-1 text-xs sec-deg" />
+        </td>
+        <td class="py-1.5 px-1.5">
+          <select class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs bg-white sec-year">
+            ${buildYearOptionsHtml(data.year)}
+          </select>
+        </td>
+        <td class="py-1.5 px-1.5 text-center">
+          <button type="button" class="text-slate-400 hover:text-red-600 btn-del-row" title="Remove row">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </td>
+      `;
+      tr.querySelector(".btn-del-row").addEventListener("click", () => {
+        if (tbody.children.length > 1) {
+          tr.remove();
+          reindexTable(tbody);
+        } else {
+          tr.querySelectorAll("input, select").forEach(el => el.value = "");
+        }
+      });
+      tbody.appendChild(tr);
+      reindexTable(tbody);
+    }
+
+    function renderReligiousTable(savedMap = {}) {
+      const tbody = document.getElementById("religiousTableBody");
+      tbody.innerHTML = "";
+      RELIGIOUS_QUALS.forEach(qual => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="py-1.5 px-3 font-medium text-slate-800">${qual}</td>
+          <td class="py-1.5 px-2 text-center">
+            <select data-qual="${qual}" class="w-full rounded border border-slate-300 px-2 py-1 text-xs bg-white rel-year">
+              ${buildYearOptionsHtml(savedMap[qual] || "")}
+            </select>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addTrainingRow(data = {}, isTopHeader = false, groupLabel = "") {
+      const tbody = document.getElementById("trainingTableBody");
+      if (isTopHeader) {
+        const hdr = document.createElement("tr");
+        hdr.className = "bg-slate-600 text-white font-semibold training-group-header";
+        hdr.innerHTML = `
+          <td class="py-1.5 px-2"></td>
+          <td colspan="9" class="py-1.5 px-2 text-xs tracking-wide">${groupLabel}</td>
+        `;
+        tbody.appendChild(hdr);
+        return;
+      }
+
+      const tr = document.createElement("tr");
+      tr.className = "hover:bg-slate-50 training-data-row";
+      tr.dataset.group = data.group || "General";
+      tr.innerHTML = `
+        <td class="py-1.5 px-2 text-center font-medium text-slate-600 row-index"></td>
+        <td class="py-1.5 px-1.5">
+          <input type="text" value="${escapeHtml(data.name || "")}" placeholder="${data.group === 'TOP' ? 'TOP Level / Module' : 'Training Name'}" class="w-full rounded border border-slate-300 px-2 py-1 text-xs tr-name" />
+        </td>
+        <td class="py-1.5 px-1.5">
+          <select class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs bg-white tr-year">
+            ${buildYearOptionsHtml(data.year)}
+          </select>
+        </td>
+        <td class="py-1.5 px-1.5">
+          <select class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs bg-white tr-duration">
+            <option value="">--</option>
+            <option value="1 Day" ${data.duration === "1 Day" ? "selected" : ""}>1 Day</option>
+            <option value="2 Days" ${data.duration === "2 Days" ? "selected" : ""}>2 Days</option>
+            <option value="3 Days" ${data.duration === "3 Days" ? "selected" : ""}>3 Days</option>
+            <option value="1 Week" ${data.duration === "1 Week" ? "selected" : ""}>1 Week</option>
+            <option value="2+ Weeks" ${data.duration === "2+ Weeks" ? "selected" : ""}>2+ Weeks</option>
+          </select>
+        </td>
+        <td class="py-1.5 px-1.5">
+          <select class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs bg-white tr-hours">
+            <option value="">--</option>
+            ${[1, 2, 3, 4, 5, 6, 7, 8].map(h => `<option value="${h} hr" ${data.hours === `${h} hr` ? "selected" : ""}>${h} hr</option>`).join("")}
+          </select>
+        </td>
+        <td class="py-1.5 px-1 text-center"><input type="checkbox" class="tr-c" ${data.c ? "checked" : ""} /></td>
+        <td class="py-1.5 px-1 text-center"><input type="checkbox" class="tr-q" ${data.q ? "checked" : ""} /></td>
+        <td class="py-1.5 px-1 text-center"><input type="checkbox" class="tr-m" ${data.m ? "checked" : ""} /></td>
+        <td class="py-1.5 px-1 text-center"><input type="checkbox" class="tr-o" ${data.o ? "checked" : ""} /></td>
+        <td class="py-1.5 px-1.5 text-center">
+          <button type="button" class="text-slate-400 hover:text-red-600 btn-del-row" title="Remove row">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </td>
+      `;
+      tr.querySelector(".btn-del-row").addEventListener("click", () => {
+        tr.remove();
+        reindexTrainingRows();
+      });
+      tbody.appendChild(tr);
+      reindexTrainingRows();
+    }
+
+    function reindexTrainingRows() {
+      const tbody = document.getElementById("trainingTableBody");
+      let topIdx = 1;
+      let genIdx = 1;
+      tbody.querySelectorAll("tr.training-data-row").forEach(tr => {
+        const cell = tr.querySelector(".row-index");
+        if (tr.dataset.group === "TOP") {
+          cell.textContent = topIdx++;
+        } else {
+          cell.textContent = genIdx++;
+        }
+      });
+    }
+
+    function renderClassMatrix(tbodyId, bottomRowLabel, savedRows = {}) {
+      const tbody = document.getElementById(tbodyId);
+      tbody.innerHTML = "";
+      CLASS_LIST.forEach(cls => {
+        const rowData = savedRows[cls] || {};
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.dataset.rowKey = cls;
+        tr.innerHTML = `
+          <td class="py-1.5 px-3 text-center font-medium text-slate-800">${cls}</td>
+          <td class="py-1.5 px-2 text-center"><input type="checkbox" class="mat-c" ${rowData.c ? "checked" : ""} /></td>
+          <td class="py-1.5 px-2 text-center"><input type="checkbox" class="mat-q" ${rowData.q ? "checked" : ""} /></td>
+          <td class="py-1.5 px-2 text-center"><input type="checkbox" class="mat-m" ${rowData.m ? "checked" : ""} /></td>
+          <td class="py-1.5 px-2 text-center"><input type="checkbox" class="mat-o" ${rowData.o ? "checked" : ""} /></td>
+          <td class="py-1.5 px-3 text-center bg-amber-100/70"><input type="checkbox" class="mat-pref" ${rowData.pref ? "checked" : ""} /></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Bottom highlight row ("Preferred Subjects" or "Assigned Subjects")
+      const prefData = savedRows[bottomRowLabel] || {};
+      const bottomTr = document.createElement("tr");
+      bottomTr.className = "bg-amber-100/90 font-semibold text-amber-950 border-t-2 border-amber-300";
+      bottomTr.dataset.rowKey = bottomRowLabel;
+      bottomTr.innerHTML = `
+        <td class="py-2 px-3 text-center">${bottomRowLabel}</td>
+        <td class="py-2 px-2 text-center"><input type="checkbox" class="mat-c" ${prefData.c ? "checked" : ""} /></td>
+        <td class="py-2 px-2 text-center"><input type="checkbox" class="mat-q" ${prefData.q ? "checked" : ""} /></td>
+        <td class="py-2 px-2 text-center"><input type="checkbox" class="mat-m" ${prefData.m ? "checked" : ""} /></td>
+        <td class="py-2 px-2 text-center"><input type="checkbox" class="mat-o" ${prefData.o ? "checked" : ""} /></td>
+        <td class="py-2 px-3 text-center"><input type="checkbox" class="mat-pref" ${prefData.pref ? "checked" : ""} /></td>
+      `;
+      tbody.appendChild(bottomTr);
+    }
+
+    function addRecWorkRow(data = {}) {
+      const tbody = document.getElementById("recWorkTableBody");
+      const rowNum = tbody.children.length + 1;
+      const tr = document.createElement("tr");
+      tr.className = "hover:bg-slate-50";
+      tr.innerHTML = `
+        <td class="py-1.5 px-2 text-center font-medium text-slate-600 row-index">${rowNum}</td>
+        <td class="py-1.5 px-1.5"><input type="text" value="${escapeHtml(data.recName || "")}" placeholder="REC Name" class="w-full rounded border border-slate-300 px-2 py-1 text-xs rw-name" /></td>
+        <td class="py-1.5 px-1.5"><input type="text" value="${escapeHtml(data.role || "")}" placeholder="Role" class="w-full rounded border border-slate-300 px-2 py-1 text-xs rw-role" /></td>
+        <td class="py-1.5 px-1.5">
+          <select class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs bg-white rw-class">
+            <option value="">--</option>
+            ${CLASS_LIST.map(c => `<option value="${c}" ${data.className === c ? "selected" : ""}>${c}</option>`).join("")}
+          </select>
+        </td>
+        <td class="py-1.5 px-1.5"><select class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs bg-white rw-from">${buildYearOptionsHtml(data.yearFrom)}</select></td>
+        <td class="py-1.5 px-1.5"><select class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs bg-white rw-to">${buildYearOptionsHtml(data.yearTo)}</select></td>
+        <td class="py-1.5 px-1 text-center"><input type="checkbox" class="rw-c" ${data.c ? "checked" : ""} /></td>
+        <td class="py-1.5 px-1 text-center"><input type="checkbox" class="rw-q" ${data.q ? "checked" : ""} /></td>
+        <td class="py-1.5 px-1 text-center"><input type="checkbox" class="rw-m" ${data.m ? "checked" : ""} /></td>
+        <td class="py-1.5 px-1 text-center"><input type="checkbox" class="rw-o" ${data.o ? "checked" : ""} /></td>
+        <td class="py-1.5 px-1.5 text-center">
+          <button type="button" class="text-slate-400 hover:text-red-600 btn-del-row"><i class="fa-solid fa-xmark"></i></button>
+        </td>
+      `;
+      tr.querySelector(".btn-del-row").addEventListener("click", () => {
+        if (tbody.children.length > 1) {
+          tr.remove();
+          reindexTable(tbody);
+        } else {
+          tr.querySelectorAll("input[type='text'], select").forEach(el => el.value = "");
+          tr.querySelectorAll("input[type='checkbox']").forEach(el => el.checked = false);
+        }
+      });
+      tbody.appendChild(tr);
+      reindexTable(tbody);
+    }
+
+    function addInstWorkRow(data = {}) {
+      const tbody = document.getElementById("instWorkTableBody");
+      const rowNum = tbody.children.length + 1;
+      const tr = document.createElement("tr");
+      tr.className = "hover:bg-slate-50";
+      tr.innerHTML = `
+        <td class="py-1.5 px-2 text-center font-medium text-slate-600 row-index">${rowNum}</td>
+        <td class="py-1.5 px-1.5"><input type="text" value="${escapeHtml(data.institute || "")}" placeholder="Institute Name" class="w-full rounded border border-slate-300 px-2 py-1 text-xs iw-inst" /></td>
+        <td class="py-1.5 px-1.5"><input type="text" value="${escapeHtml(data.role || "")}" placeholder="Role" class="w-full rounded border border-slate-300 px-2 py-1 text-xs iw-role" /></td>
+        <td class="py-1.5 px-1.5"><input type="text" value="${escapeHtml(data.responsibilities || "")}" placeholder="Major Responsibilities" class="w-full rounded border border-slate-300 px-2 py-1 text-xs iw-resp" /></td>
+        <td class="py-1.5 px-1.5"><select class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs bg-white iw-from">${buildYearOptionsHtml(data.yearFrom)}</select></td>
+        <td class="py-1.5 px-1.5"><select class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs bg-white iw-to">${buildYearOptionsHtml(data.yearTo)}</select></td>
+        <td class="py-1.5 px-1.5 text-center">
+          <button type="button" class="text-slate-400 hover:text-red-600 btn-del-row"><i class="fa-solid fa-xmark"></i></button>
+        </td>
+      `;
+      tr.querySelector(".btn-del-row").addEventListener("click", () => {
+        if (tbody.children.length > 1) {
+          tr.remove();
+          reindexTable(tbody);
+        } else {
+          tr.querySelectorAll("input, select").forEach(el => el.value = "");
+        }
+      });
+      tbody.appendChild(tr);
+      reindexTable(tbody);
+    }
+
+    function addEmploymentRow(data = {}) {
+      const tbody = document.getElementById("employmentTableBody");
+      const rowNum = tbody.children.length + 1;
+      const tr = document.createElement("tr");
+      tr.className = "hover:bg-slate-50";
+      tr.innerHTML = `
+        <td class="py-1.5 px-2 text-center font-medium text-slate-600 row-index">${rowNum}</td>
+        <td class="py-1.5 px-1.5"><input type="text" value="${escapeHtml(data.organization || "")}" placeholder="Organization" class="w-full rounded border border-slate-300 px-2 py-1 text-xs emp-org" /></td>
+        <td class="py-1.5 px-1.5"><input type="text" value="${escapeHtml(data.designation || "")}" placeholder="Designation" class="w-full rounded border border-slate-300 px-2 py-1 text-xs emp-desig" /></td>
+        <td class="py-1.5 px-1.5"><select class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs bg-white emp-from">${buildYearOptionsHtml(data.yearFrom)}</select></td>
+        <td class="py-1.5 px-1.5"><select class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs bg-white emp-to">${buildYearOptionsHtml(data.yearTo)}</select></td>
+        <td class="py-1.5 px-1.5 text-center">
+          <button type="button" class="text-slate-400 hover:text-red-600 btn-del-row"><i class="fa-solid fa-xmark"></i></button>
+        </td>
+      `;
+      tr.querySelector(".btn-del-row").addEventListener("click", () => {
+        if (tbody.children.length > 1) {
+          tr.remove();
+          reindexTable(tbody);
+        } else {
+          tr.querySelectorAll("input, select").forEach(el => el.value = "");
+        }
+      });
+      tbody.appendChild(tr);
+      reindexTable(tbody);
+    }
+
+    function renderCovidTable(savedMap = {}) {
+      const tbody = document.getElementById("covidTableBody");
+      tbody.innerHTML = "";
+      VACCINE_TYPES.forEach(dose => {
+        const entry = savedMap[dose] || {};
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.dataset.dose = dose;
+        tr.innerHTML = `
+          <td class="py-2 px-4 text-center font-medium text-slate-800">${dose}</td>
+          <td class="py-2 px-4 text-center"><input type="checkbox" class="cov-chk" ${entry.vaccinated ? "checked" : ""} /></td>
+          <td class="py-2 px-4 text-center">
+            <input type="date" value="${entry.date || ""}" class="w-full rounded border border-slate-300 px-2 py-1 text-xs text-center cov-date" />
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderCheckListTable(tbodyId, items, nameAttr, selectedItems = []) {
+      const tbody = document.getElementById(tbodyId);
+      tbody.innerHTML = "";
+      items.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="py-1.5 px-3 text-center font-medium text-slate-800">${item}</td>
+          <td class="py-1.5 px-3 text-center">
+            <input type="checkbox" name="${nameAttr}" value="${item}" ${selectedItems.includes(item) ? "checked" : ""} />
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function reindexTable(tbody) {
+      Array.from(tbody.children).forEach((tr, idx) => {
+        const cell = tr.querySelector(".row-index");
+        if (cell) cell.textContent = idx + 1;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ---------------------------------------------------------
+    // 4. FORM INITIALIZATION & DYNAMIC FIELD BEHAVIORS
+    // ---------------------------------------------------------
+    function initializeDefaultGrids() {
+      // Secular Education: 4 default rows
+      const secBody = document.getElementById("secularTableBody");
+      secBody.innerHTML = "";
+      for (let i = 0; i < 4; i++) addSecularRow();
+
+      // Religious Education
+      renderReligiousTable();
+
+      // Training Attended: TOP (2 rows) + General (5 rows)
+      const trBody = document.getElementById("trainingTableBody");
+      trBody.innerHTML = "";
+      addTrainingRow({}, true, "Teacher Orientation Program (TOP)");
+      addTrainingRow({ group: "TOP" });
+      addTrainingRow({ group: "TOP" });
+      addTrainingRow({}, true, "Name of Training (Please start with latest)");
+      for (let i = 0; i < 5; i++) addTrainingRow({ group: "General" });
+
+      // Class matrices
+      renderClassMatrix("classTaughtTableBody", "Preferred Subjects");
+
+      // Work at REC (4 rows)
+      const rwBody = document.getElementById("recWorkTableBody");
+      rwBody.innerHTML = "";
+      for (let i = 0; i < 4; i++) addRecWorkRow();
+
+      // Work at Other JI (4 rows)
+      const iwBody = document.getElementById("instWorkTableBody");
+      iwBody.innerHTML = "";
+      for (let i = 0; i < 4; i++) addInstWorkRow();
+
+      // Employment (4 rows)
+      const empBody = document.getElementById("employmentTableBody");
+      empBody.innerHTML = "";
+      for (let i = 0; i < 4; i++) addEmploymentRow();
+
+      // COVID-19
+      renderCovidTable();
+
+      // Availability Days & Months
+      renderCheckListTable("commitDaysBody", DAYS_LIST, "commitDays");
+      renderCheckListTable("commitMonthsBody", MONTHS_LIST, "commitMonths");
+    }
+
+    // ---------------------------------------------------------
+    // Loading overlay helpers
+    // ---------------------------------------------------------
+    let loadingSlowTimer = null;
+
+    function showLoading(title = "Submitting your form...", msg = "Sending your data to the cloud. Please do not close or refresh this page.") {
+      const ov = document.getElementById("loadingOverlay");
+      document.getElementById("loadingTitle").textContent = title;
+      document.getElementById("loadingMsg").textContent = msg;
+      document.getElementById("loadingSpinner").classList.remove("hidden");
+      document.getElementById("loadingCheck").classList.add("hidden");
+      ov.classList.remove("hidden");
+      ov.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      clearTimeout(loadingSlowTimer);
+      loadingSlowTimer = setTimeout(() => {
+        document.getElementById("loadingMsg").textContent =
+          "This is taking longer than usual. Please check your internet connection and keep this page open.";
+      }, 15000);
+    }
+
+    function showLoadingSuccess(title, msg) {
+      clearTimeout(loadingSlowTimer);
+      document.getElementById("loadingTitle").textContent = title;
+      document.getElementById("loadingMsg").textContent = msg;
+      document.getElementById("loadingSpinner").classList.add("hidden");
+      document.getElementById("loadingCheck").classList.remove("hidden");
+    }
+
+    function hideLoading() {
+      clearTimeout(loadingSlowTimer);
+      const ov = document.getElementById("loadingOverlay");
+      ov.classList.add("hidden");
+      ov.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    // ---------------------------------------------------------
+    // Responsive tables: label every cell so rows can stack as cards on phones
+    // ---------------------------------------------------------
+    const RESPONSIVE_TBODIES = ["secularTableBody", "trainingTableBody", "recWorkTableBody", "instWorkTableBody", "employmentTableBody", "covidTableBody"];
+
+    function labelResponsiveRow(tr, labels) {
+      let col = 0;
+      Array.from(tr.children).forEach(td => {
+        const span = td.colSpan || 1;
+        if (span === 1) {
+          td.dataset.label = labels[col] || "";
+          if (td.classList.contains("row-index")) td.classList.add("rt-index");
+          else if (td.querySelector(".btn-del-row")) td.classList.add("rt-del");
+          else if (td.querySelector('input[type="checkbox"]')) td.classList.add("rt-check");
+          else if (td.querySelector("input") && !td.querySelector("select")) td.classList.add("rt-full");
+        }
+        col += span;
+      });
+    }
+
+    function enhanceResponsiveTables() {
+      RESPONSIVE_TBODIES.forEach(id => {
+        const tbody = document.getElementById(id);
+        if (!tbody) return;
+        const table = tbody.closest("table");
+        table.classList.add("rtable");
+        if (table.parentElement) table.parentElement.classList.add("rtable-wrap");
+        const labels = Array.from(table.querySelectorAll("thead th")).map(th =>
+          (th.getAttribute("title") || th.textContent).replace(/\s+/g, " ").trim()
+        );
+        const run = () => tbody.querySelectorAll("tr").forEach(tr => labelResponsiveRow(tr, labels));
+        run();
+        new MutationObserver(run).observe(tbody, { childList: true });
+      });
+      // Class matrix: keep as a compact table that fits on small screens
+      const matrix = document.getElementById("classTaughtTableBody");
+      if (matrix) matrix.closest("table").classList.add("mtable");
+    }
+
+    function bindInteractiveBehaviors() {
+      // CNIC auto-formatting XXXXX-YYYYYYY-Z
+      const cnicInput = document.getElementById("cnic");
+      cnicInput.addEventListener("input", (e) => {
+        let digits = e.target.value.replace(/\D/g, "").slice(0, 13);
+        let formatted = digits;
+        if (digits.length > 5 && digits.length <= 12) {
+          formatted = `${digits.slice(0, 5)}-${digits.slice(5)}`;
+        } else if (digits.length > 12) {
+          formatted = `${digits.slice(0, 5)}-${digits.slice(5, 12)}-${digits.slice(12)}`;
+        }
+        e.target.value = formatted;
+      });
+
+      // Mobile auto-formatting 0XXX-YYYYYYY
+      const mobileInput = document.getElementById("contactmobile");
+      mobileInput.addEventListener("input", (e) => {
+        let digits = e.target.value.replace(/\D/g, "").slice(0, 11);
+        if (digits.length > 4) {
+          e.target.value = `${digits.slice(0, 4)}-${digits.slice(4)}`;
+        } else {
+          e.target.value = digits;
+        }
+      });
+
+      // Landline auto-formatting 0XX-YYYYYYYY
+      const landlineInput = document.getElementById("contactlandline");
+      landlineInput.addEventListener("input", (e) => {
+        let digits = e.target.value.replace(/\D/g, "").slice(0, 11);
+        if (digits.length > 3) {
+          e.target.value = `${digits.slice(0, 3)}-${digits.slice(3)}`;
+        } else {
+          e.target.value = digits;
+        }
+      });
+
+      // Auto-calculate Age from DOB if Age is empty
+      document.getElementById("dob").addEventListener("change", (e) => {
+        if (!e.target.value) return;
+        const birth = new Date(e.target.value);
+        const today = new Date();
+        let age = today.getFullYear() - birth.getFullYear();
+        const m = today.getMonth() - birth.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+        if (age >= 15 && age <= 100) {
+          document.getElementById("age").value = age;
+        }
+      });
+
+      // Serving REC As -> Toggle HBT Code
+      const servingSelect = document.getElementById("servingas");
+      servingSelect.addEventListener("change", updateHbtFieldState);
+
+
+      // Picture Upload with Canvas compression (keeps Firestore document well under 1MB)
+      document.getElementById("pictureInput").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const MAX_SIZE = 180;
+            let w = img.width;
+            let h = img.height;
+            if (w > h) {
+              if (w > MAX_SIZE) { h *= MAX_SIZE / w; w = MAX_SIZE; }
+            } else {
+              if (h > MAX_SIZE) { w *= MAX_SIZE / h; h = MAX_SIZE; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+            document.getElementById("picturePreview").src = compressedDataUrl;
+            document.getElementById("pictureData").value = compressedDataUrl;
+            showToast("Photo attached and optimized.", "success");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("btnRemovePicture").addEventListener("click", () => {
+        document.getElementById("pictureInput").value = "";
+        document.getElementById("pictureData").value = "";
+        document.getElementById("picturePreview").src = DEFAULT_AVATAR;
+      });
+
+      // Add Row buttons
+      document.getElementById("btnAddSecularRow").addEventListener("click", () => addSecularRow());
+      document.getElementById("btnAddTrainingRow").addEventListener("click", () => addTrainingRow({ group: "General" }));
+      document.getElementById("btnAddRecWorkRow").addEventListener("click", () => addRecWorkRow());
+      document.getElementById("btnAddInstWorkRow").addEventListener("click", () => addInstWorkRow());
+      document.getElementById("btnAddEmpRow").addEventListener("click", () => addEmploymentRow());
+
+      // Select All Days / Months helpers
+      document.getElementById("btnToggleAllDays").addEventListener("click", () => {
+        const boxes = document.querySelectorAll('input[name="commitDays"]');
+        const allChecked = Array.from(boxes).every(b => b.checked);
+        boxes.forEach(b => b.checked = !allChecked);
+      });
+
+      document.getElementById("btnToggleAllMonths").addEventListener("click", () => {
+        const boxes = document.querySelectorAll('input[name="commitMonths"]');
+        const allChecked = Array.from(boxes).every(b => b.checked);
+        boxes.forEach(b => b.checked = !allChecked);
+      });
+
+      document.getElementById("btnResetForm").addEventListener("click", async () => {
+        const ok = await openConfirmModal("Reset Form", "Are you sure you want to clear all fields and start a fresh form?");
+        if (ok) resetFormToNew(false);
+      });
+
+      // Form Submission
+      document.getElementById("rechrForm").addEventListener("submit", handleFormSubmit);
+    }
+
+    function updateHbtFieldState() {
+      const val = document.getElementById("servingas").value;
+      const hbtInput = document.getElementById("hbtcode");
+      const hbtLabel = document.getElementById("hbtcodeLabel");
+      const hbtHint = document.getElementById("hbtcodeHint");
+
+      if (val === "hbt" || val === "phbt") {
+        hbtInput.readOnly = false;
+        hbtInput.required = true;
+        hbtInput.classList.remove("bg-slate-100", "text-slate-700");
+        hbtInput.classList.add("bg-white", "text-slate-900");
+        hbtLabel.classList.add("required-label");
+        hbtHint.textContent = "Please enter HBT Code provided by HO.";
+      } else {
+        hbtInput.readOnly = true;
+        hbtInput.required = false;
+        hbtInput.value = "";
+        hbtInput.classList.add("bg-slate-100", "text-slate-700");
+        hbtInput.classList.remove("bg-white", "text-slate-900");
+        hbtLabel.classList.remove("required-label");
+        hbtHint.textContent = "Not required for Volunteer.";
+      }
+    }
+
+
+    // ---------------------------------------------------------
+    // 5. SERIALIZE & DESERIALIZE FORM DATA
+    // ---------------------------------------------------------
+    // Null-safe readers: a missing element returns an empty value instead of crashing the save
+    function fieldVal(id) {
+      const el = document.getElementById(id);
+      if (!el) { console.warn("Form field not found:", id); return ""; }
+      return typeof el.value === "string" ? el.value : "";
+    }
+    function cell(tr, sel) {
+      const el = tr.querySelector(sel);
+      if (!el) { console.warn("Row cell not found:", sel); return { value: "", checked: false }; }
+      return el;
+    }
+
+    function collectFormData() {
+      // Major roles
+      const majorRoles = Array.from(document.querySelectorAll('input[name="majorRole"]:checked')).map(cb => cb.value);
+
+      // Secular rows
+      const secularRows = Array.from(document.querySelectorAll("#secularTableBody tr")).map(tr => ({
+        type: cell(tr, ".sec-type").value,
+        category: cell(tr, ".sec-cat").value,
+        institution: cell(tr, ".sec-inst").value.trim(),
+        degree: cell(tr, ".sec-deg").value.trim(),
+        year: cell(tr, ".sec-year").value
+      })).filter(r => r.type || r.category || r.institution || r.degree || r.year);
+
+      // Religious qualifications map
+      const religiousMap = {};
+      document.querySelectorAll("#religiousTableBody select.rel-year").forEach(sel => {
+        if (sel.value) religiousMap[sel.dataset.qual] = sel.value;
+      });
+
+      // Training rows
+      const trainingRows = Array.from(document.querySelectorAll("#trainingTableBody tr.training-data-row")).map(tr => ({
+        group: tr.dataset.group || "General",
+        name: cell(tr, ".tr-name").value.trim(),
+        year: cell(tr, ".tr-year").value,
+        duration: cell(tr, ".tr-duration").value,
+        hours: cell(tr, ".tr-hours").value,
+        c: cell(tr, ".tr-c").checked,
+        q: cell(tr, ".tr-q").checked,
+        m: cell(tr, ".tr-m").checked,
+        o: cell(tr, ".tr-o").checked
+      })).filter(r => r.name || r.year || r.duration || r.hours || r.c || r.q || r.m || r.o);
+
+      // Class Taught Matrix
+      const classTaughtMatrix = {};
+      document.querySelectorAll("#classTaughtTableBody tr").forEach(tr => {
+        const key = tr.dataset.rowKey;
+        classTaughtMatrix[key] = {
+          c: cell(tr, ".mat-c").checked,
+          q: cell(tr, ".mat-q").checked,
+          m: cell(tr, ".mat-m").checked,
+          o: cell(tr, ".mat-o").checked,
+          pref: cell(tr, ".mat-pref").checked
+        };
+      });
+
+      // Work at REC
+      const recWorkRows = Array.from(document.querySelectorAll("#recWorkTableBody tr")).map(tr => ({
+        recName: cell(tr, ".rw-name").value.trim(),
+        role: cell(tr, ".rw-role").value.trim(),
+        className: cell(tr, ".rw-class").value,
+        yearFrom: cell(tr, ".rw-from").value,
+        yearTo: cell(tr, ".rw-to").value,
+        c: cell(tr, ".rw-c").checked,
+        q: cell(tr, ".rw-q").checked,
+        m: cell(tr, ".rw-m").checked,
+        o: cell(tr, ".rw-o").checked
+      })).filter(r => r.recName || r.role || r.className || r.yearFrom || r.yearTo || r.c || r.q || r.m || r.o);
+
+      // Work at Other JI
+      const instWorkRows = Array.from(document.querySelectorAll("#instWorkTableBody tr")).map(tr => ({
+        institute: cell(tr, ".iw-inst").value.trim(),
+        role: cell(tr, ".iw-role").value.trim(),
+        responsibilities: cell(tr, ".iw-resp").value.trim(),
+        yearFrom: cell(tr, ".iw-from").value,
+        yearTo: cell(tr, ".iw-to").value
+      })).filter(r => r.institute || r.role || r.responsibilities || r.yearFrom || r.yearTo);
+
+      // Employment Details
+      const employmentRows = Array.from(document.querySelectorAll("#employmentTableBody tr")).map(tr => ({
+        organization: cell(tr, ".emp-org").value.trim(),
+        designation: cell(tr, ".emp-desig").value.trim(),
+        yearFrom: cell(tr, ".emp-from").value,
+        yearTo: cell(tr, ".emp-to").value
+      })).filter(r => r.organization || r.designation || r.yearFrom || r.yearTo);
+
+      // COVID-19 Status
+      const covidMap = {};
+      document.querySelectorAll("#covidTableBody tr").forEach(tr => {
+        const dose = tr.dataset.dose;
+        covidMap[dose] = {
+          vaccinated: cell(tr, ".cov-chk").checked,
+          date: cell(tr, ".cov-date").value
+        };
+      });
+
+      // Availability
+      const commitDays = Array.from(document.querySelectorAll('input[name="commitDays"]:checked')).map(cb => cb.value);
+      const commitMonths = Array.from(document.querySelectorAll('input[name="commitMonths"]:checked')).map(cb => cb.value);
+
+      // Skills Matrix
+
+      return {
+        year: fieldVal("year"),
+        quarter: fieldVal("quarter"),
+        recname: fieldVal("recname").trim(),
+        isactive: fieldVal("isactive"),
+        majorRoles,
+        profession: fieldVal("profession").trim(),
+        cnic: fieldVal("cnic").trim(),
+        pictureData: fieldVal("pictureData"),
+        firstname: fieldVal("firstname").trim(),
+        middlename: fieldVal("middlename").trim(),
+        lastname: fieldVal("lastname").trim(),
+        gender: fieldVal("gender"),
+        age: Number(fieldVal("age")) || null,
+        dob: fieldVal("dob"),
+        servingas: fieldVal("servingas"),
+        hbtcode: fieldVal("hbtcode").trim(),
+        ischildinrec: fieldVal("ischildinrec"),
+        contactmobile: fieldVal("contactmobile").trim(),
+        contactlandline: fieldVal("contactlandline").trim(),
+        emailid: fieldVal("emailid").trim(),
+
+        secular: fieldVal("secular"),
+        secularRows,
+        religious: fieldVal("religious"),
+        religiousMap,
+        trainingRows,
+
+        recexpyears: fieldVal("recexpyears"),
+        recpak: fieldVal("recpak"),
+        recoutpak: fieldVal("recoutpak"),
+        ismultilevel: fieldVal("ismultilevel"),
+        classTaughtMatrix,
+        recWorkRows,
+        instWorkRows,
+        empexpyears: fieldVal("empexpyears"),
+        employmentRows,
+
+        covidMap,
+
+        commithours: Number(fieldVal("commithours")) || null,
+        commitDays,
+        commitMonths,
+        commityears: fieldVal("commityears"),
+        recdistance: fieldVal("recdistance"),
+
+        disclaimer: fieldVal("disclaimer"),
+        formfilledon: fieldVal("formfilledon"),
+
+      };
+    }
+
+    function resetFormToNew(notify = true) {
+      const preservedRec = document.getElementById("recname").value || "Evershine (Gulshan, Southern)";
+      document.getElementById("rechrForm").reset();
+      document.getElementById("currentDocId").value = "";
+      document.getElementById("recname").value = preservedRec;
+      document.getElementById("isactive").value = "yes";
+
+      // Reset picture
+      document.getElementById("pictureData").value = "";
+      document.getElementById("picturePreview").src = DEFAULT_AVATAR;
+
+      // Reset dynamic states
+      updateHbtFieldState();
+      initializeDefaultGrids();
+
+      document.getElementById("submitBtnText").textContent = "Validate & Submit to Cloud";
+
+      // Set today's date as default for Form Filled On
+      document.getElementById("formfilledon").value = new Date().toISOString().split("T")[0];
+
+      if (notify) showToast("Ready for a new HR registration form.", "info");
+    }
+
+    // ---------------------------------------------------------
+    // 6. VALIDATION & FIREBASE CRUD OPERATIONS
+    // ---------------------------------------------------------
+    function getFormsCollectionRef() {
+      return collection(db, "artifacts", appId, "public", "data", "recmis_hr_forms");
+    }
+
+    function validateCustomRules() {
+      const form = document.getElementById("rechrForm");
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return false;
+      }
+
+      const majorRoles = document.querySelectorAll('input[name="majorRole"]:checked');
+      if (majorRoles.length === 0) {
+        showToast("Please select at least one Major Role in Section 1.", "error");
+        document.getElementById("majorRoleBody").scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
+      }
+
+      const commitDays = document.querySelectorAll('input[name="commitDays"]:checked');
+      if (commitDays.length === 0) {
+        showToast("Please select at least one Committed Day in Section 5.", "error");
+        document.getElementById("commitDaysBody").scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
+      }
+
+      const commitMonths = document.querySelectorAll('input[name="commitMonths"]:checked');
+      if (commitMonths.length === 0) {
+        showToast("Please select at least one Committed Month in Section 5.", "error");
+        document.getElementById("commitMonthsBody").scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
+      }
+
+      return true;
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      if (!db) {
+        showToast("Firestore is not initialized yet. Please wait a moment.", "warning");
+        return;
+      }
+      if (!validateCustomRules()) return;
+
+      const payload = collectFormData();
+
+      const confirmed = await openConfirmModal(
+        "Confirm Form Submission",
+        `Are you sure you want to submit this HR registration form for ${payload.firstname} ${payload.lastname} (${payload.cnic})?`
+      );
+      if (!confirmed) return;
+
+      const btn = document.getElementById("btnSubmitForm");
+      btn.disabled = true;
+      btn.classList.add("opacity-70");
+      showLoading();
+      let saved = false;
+
+      try {
+        const colRef = getFormsCollectionRef();
+        const actorUid = currentUser?.uid || "anonymous_session";
+        await addDoc(colRef, {
+          ...payload,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          createdBy: actorUid
+        });
+        saved = true;
+        showLoadingSuccess("Submitted successfully!", "Thank you. Your form has been saved.");
+        await new Promise(r => setTimeout(r, 1500));
+        showToast("Form submitted successfully. You can now fill another form.", "success");
+        resetFormToNew(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        console.error("Firestore save error:", err);
+        showToast(`Failed to save form: ${err.message}`, "error");
+      } finally {
+        hideLoading();
+        btn.disabled = false;
+        btn.classList.remove("opacity-70");
+      }
+    }
+
+    // Submit-only mode: the page never reads other people's records.
+    let listenerStarted = false;
+    function startFormsListener() {
+      if (listenerStarted || !db) return;
+      listenerStarted = true;
+      const syncDot = document.getElementById("syncDot");
+      const syncText = document.getElementById("syncText");
+      syncDot.classList.remove("bg-amber-400", "bg-red-500", "animate-pulse");
+      syncDot.classList.add("bg-emerald-400");
+      syncText.textContent = "Ready to submit";
+    }
+
+    async function initFirebase() {
+      const syncDot = document.getElementById("syncDot");
+      const syncText = document.getElementById("syncText");
+
+      try {
+        const configToUse = (typeof __firebase_config !== "undefined" && __firebase_config)
+          ? JSON.parse(__firebase_config)
+          : FIREBASE_CONFIG;
+
+        app = initializeApp(configToUse);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          startFormsListener();
+        });
+
+        try {
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        } catch (authErr) {
+          // If Anonymous Auth is not enabled in Firebase Console, still attach Firestore listener
+          // so open/public rules still work.
+          console.warn("Auth sign-in skipped/failed, attaching Firestore listener:", authErr.message);
+          startFormsListener();
+        }
+      } catch (err) {
+        console.error("Firebase init failed:", err);
+        syncDot.classList.remove("bg-amber-400", "animate-pulse");
+        syncDot.classList.add("bg-red-500");
+        syncText.textContent = "Offline";
+        showToast(`Firebase initialization failed: ${err.message}`, "error");
+      }
+    }
+
+    // Boot application
+    initializeDefaultGrids();
+    enhanceResponsiveTables();
+    bindInteractiveBehaviors();
+    document.getElementById("formfilledon").value = new Date().toISOString().split("T")[0];
+    initFirebase();
+  </script>
+</body>
+
+</html>
